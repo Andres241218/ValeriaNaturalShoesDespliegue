@@ -1,6 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
     const COUNT_KEY = "cartCount";
     const ITEMS_KEY = "cartItems";
+    const FAVORITES_KEY = "favoriteItems";
 
     function getCount() {
         const raw = localStorage.getItem(COUNT_KEY);
@@ -26,6 +27,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function setItems(items) {
         localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
+    }
+
+    function getFavorites() {
+        try {
+            const raw = localStorage.getItem(FAVORITES_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function setFavorites(items) {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify(items));
     }
 
     function normalizePriceFromText(text) {
@@ -66,6 +81,30 @@ document.addEventListener("DOMContentLoaded", () => {
         setItems(items);
     }
 
+    function addItemToFavorites(product) {
+        const items = getFavorites();
+        const normColor = normalizeColorForKey(product.color || "");
+        const key = (product.ref || "") + "|" + normColor + "|" + (product.size || "");
+        const existing = items.find((it) => {
+            const itNormColor = normalizeColorForKey(it.color || "");
+            return ((it.ref||"") + "|" + itNormColor + "|" + (it.size||"")) === key;
+        });
+        if (existing) {
+            existing.qty = (existing.qty || 1) + (product.qty || 1);
+        } else {
+            items.push({
+                name: product.name || "Producto",
+                ref: product.ref || "",
+                price: product.price || 0,
+                image: product.image || "",
+                color: normColor,
+                size: product.size || "",
+                qty: product.qty || 1,
+            });
+        }
+        setFavorites(items);
+    }
+
     // Inicializar contador en la vista actual
     setCount(getCount());
 
@@ -77,7 +116,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     window.addProductToCart = function addProductToCart(product) {
         const qty = product && Number.isFinite(product.qty) ? product.qty : 1;
-        addItemToStorage({
+        const payload = {
             name: product?.name,
             ref: product?.ref,
             price: product?.price,
@@ -85,7 +124,9 @@ document.addEventListener("DOMContentLoaded", () => {
             color: product?.color,
             size: product?.size,
             qty,
-        });
+        };
+        addItemToStorage(payload);
+        addItemToFavorites(payload);
         window.incrementCart(qty);
     };
 
@@ -103,7 +144,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const image = card?.querySelector("img")?.getAttribute("src") || "";
         const color = card?.dataset?.color || "";
         const size = ""; // sin selección cuando no viene de specs
-        addItemToStorage({ name, ref, price, image, color, size, qty: 1 });
+        const payload = { name, ref, price, image, color, size, qty: 1 };
+        addItemToStorage(payload);
+        addItemToFavorites(payload);
         window.incrementCart(1);
     }
 

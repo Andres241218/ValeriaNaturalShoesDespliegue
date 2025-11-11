@@ -20,12 +20,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!priceEl) return;
         const value = parsePrice(priceEl.textContent);
         if (!Number.isNaN(value)) {
-            // Ajustar a múltiplos de 5000 y actualizar visualmente
-            const adjusted = Math.round(value / 5000) * 5000;
-            card.dataset.price = String(adjusted);
-            // Reemplazar el contenido manteniendo posible icono
+            card.dataset.price = String(value);
             const icon = priceEl.querySelector("i");
-            const label = formatCOP(adjusted);
+            const label = formatCOP(value);
             if (icon) {
                 priceEl.innerHTML = icon.outerHTML + " " + label;
             } else {
@@ -64,11 +61,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 return { min: 85000, max: Infinity };
             }
         }
-        // Rango por inputs personalizados
-        const minInput = document.querySelector(".filter-price input[placeholder='Mínimo']");
-        const maxInput = document.querySelector(".filter-price input[placeholder='Máximo']");
-        const min = parsePrice(minInput?.value || "");
-        const max = parsePrice(maxInput?.value || "");
+        // Rango por inputs personalizados (buscar en cualquiera de los módulos de filtros)
+        function getLastValid(selector) {
+            let value = NaN;
+            document.querySelectorAll(selector).forEach((input) => {
+                const parsed = parsePrice(input.value || "");
+                if (!Number.isNaN(parsed)) {
+                    value = parsed;
+                }
+            });
+            return value;
+        }
+
+        const min = getLastValid(".filter-price input[placeholder='Mínimo']");
+        const max = getLastValid(".filter-price input[placeholder='Máximo']");
         const hasMin = !Number.isNaN(min);
         const hasMax = !Number.isNaN(max);
         if (hasMin || hasMax) {

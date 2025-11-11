@@ -33,24 +33,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (overlay) {
         const modal = overlay.querySelector(".specs-modal");
         const addBtn = overlay.querySelector(".specs-add");
-        const doneBtn = overlay.querySelector(".specs-done");
-        // Toast flotante independiente (no dentro del cuadro de filtros)
-        let toast = overlay.querySelector('.specs-floating-toast');
-        if (!toast) {
-            toast = document.createElement('div');
-            toast.className = 'specs-floating-toast';
-            overlay.insertBefore(toast, overlay.firstChild); // como hermano del modal, arriba
-        }
-
-        function showToast(message) {
-            if (!toast) return;
-            toast.textContent = message;
-            toast.classList.add('show');
-            const timer = setTimeout(() => {
-                toast.classList.remove('show');
-                clearTimeout(timer);
-            }, 7000);
-        }
         const animateIn = () => {
             overlay.style.opacity = "0";
             overlay.style.transition = "opacity 180ms ease";
@@ -99,7 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Cerrar con tecla ESC
         document.addEventListener("keydown", (e) => {
             if (e.key === "Escape" && overlay.classList.contains("open")) {
-                const closeBtn = overlay.querySelector(".specs-close, .specs-done");
+                const closeBtn = overlay.querySelector(".specs-close");
                 if (closeBtn) closeBtn.dispatchEvent(new Event("click", { bubbles: true }));
             }
         });
@@ -117,11 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (addBtn) {
             addBtn.addEventListener('click', () => {
                 pulseButton(addBtn);
-                showToast('Producto agregado al carrito. Para añadir la misma referencia en otra talla o color, elige las opciones y presiona “Agregar”. Si ya terminaste con esta referencia, presiona “Listo”.');
             });
-        }
-        if (doneBtn) {
-            doneBtn.addEventListener('click', () => pulseButton(doneBtn));
         }
     }
 });

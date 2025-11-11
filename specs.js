@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <button class="specs-close" aria-label="Cerrar">×</button>
             </div>
             <div class="specs-body">
+                <p class="specs-hint">Selecciona color, talla y cantidad antes de agregar al carrito. Si omites alguno, usaremos la primera opción disponible.</p>
                 <div class="specs-field">
                     <label>Color</label>
                     <div class="specs-options specs-colors">
@@ -42,8 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 </div>
             </div>
             <div class="specs-actions">
-                <button class="btn-primary specs-add">Agregar</button>
-                <button class="btn-secondary specs-done">Listo</button>
+                <button class="btn-primary specs-add">Agregar al carrito</button>
             </div>
         </div>
     `;
@@ -52,19 +52,68 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const closeBtn = overlay.querySelector(".specs-close");
     const addBtn = overlay.querySelector(".specs-add");
-    const doneBtn = overlay.querySelector(".specs-done");
+    const hintEl = overlay.querySelector(".specs-hint");
+    const defaultHintMessage = hintEl?.textContent || "";
     const qtyInput = overlay.querySelector(".qty-input");
+    let feedbackTimer = null;
+
+    function showFeedback(message) {
+        const existing = document.querySelector(".specs-feedback");
+        if (existing) existing.remove();
+        const banner = document.createElement("div");
+        banner.className = "specs-feedback";
+        banner.textContent = message;
+        banner.style.cssText = [
+            "position:fixed",
+            "top:24px",
+            "left:50%",
+            "transform:translateX(-50%)",
+            "background:linear-gradient(135deg,#8B4513 0%,#DEB887 100%)",
+            "color:#ffffff",
+            "padding:12px 18px",
+            "border-radius:12px",
+            "box-shadow:0 20px 38px rgba(139,69,19,0.28)",
+            "font-family:'Poppins', Arial, sans-serif",
+            "font-size:15px",
+            "font-weight:600",
+            "z-index:2200",
+            "display:flex",
+            "align-items:center",
+            "gap:10px",
+            "letter-spacing:0.3px"
+        ].join(";");
+        const icon = document.createElement("span");
+        icon.textContent = "✨";
+        icon.style.fontSize = "18px";
+        icon.setAttribute("aria-hidden", "true");
+        banner.textContent = "";
+        banner.appendChild(icon);
+        const text = document.createElement("span");
+        text.textContent = message;
+        banner.appendChild(text);
+        document.body.appendChild(banner);
+        if (feedbackTimer) clearTimeout(feedbackTimer);
+        feedbackTimer = setTimeout(() => {
+            banner.remove();
+        }, 2800);
+    }
 
     function openModal() {
         document.body.dataset.specsActive = "true";
         overlay.classList.add("open");
         // reset cantidad a 1 al abrir
         qtyInput.value = "1";
+        if (hintEl) hintEl.textContent = defaultHintMessage;
+        overlay.querySelectorAll(".specs-options").forEach(el => el.classList.remove("required"));
     }
 
     function closeModal() {
         overlay.classList.remove("open");
         delete document.body.dataset.specsActive;
+        overlay.querySelectorAll(".option.selected").forEach(o => o.classList.remove("selected"));
+        overlay.querySelectorAll(".specs-options").forEach(el => el.classList.remove("required"));
+        qtyInput.value = "1";
+        if (hintEl) hintEl.textContent = defaultHintMessage;
     }
 
     // Pintar swatches de color según data-color
@@ -100,14 +149,41 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentProduct = null;
 
     addBtn.addEventListener("click", () => {
-        const colorBtn = overlay.querySelector(".specs-colors .option.selected");
-        const sizeBtn = overlay.querySelector(".specs-sizes .option.selected");
+        let colorBtn = overlay.querySelector(".specs-colors .option.selected");
+        let sizeBtn = overlay.querySelector(".specs-sizes .option.selected");
         const qty = parseInt(qtyInput.value, 10) || 1;
+        const defaultsApplied = [];
+
+        if (!colorBtn) {
+            const firstColor = overlay.querySelector(".specs-colors .option");
+            if (firstColor) {
+                firstColor.classList.add("selected");
+                colorBtn = firstColor;
+                defaultsApplied.push(`el color ${firstColor.dataset.value || "inicial"}`);
+            }
+        }
+
+        if (!sizeBtn) {
+            const firstSize = overlay.querySelector(".specs-sizes .option");
+            if (firstSize) {
+                firstSize.classList.add("selected");
+                sizeBtn = firstSize;
+                const sizeLabel = firstSize.dataset.value || firstSize.textContent?.trim() || "inicial";
+                defaultsApplied.push(`la talla ${sizeLabel}`);
+            }
+        }
+
+        overlay.querySelectorAll(".specs-options").forEach(el => el.classList.remove("required"));
+
         if (!colorBtn || !sizeBtn) {
-            // marcar campos si faltan
-            [overlay.querySelector(".specs-colors"), overlay.querySelector(".specs-sizes")]
-                .forEach(el => el.classList.add("required"));
+            console.warn("No hay opciones de color o talla disponibles para aplicar por defecto.");
             return;
+        }
+
+        if (defaultsApplied.length && hintEl) {
+            hintEl.textContent = `No seleccionaste opciones, se aplicó automáticamente ${defaultsApplied.join(" y ")}.`;
+        } else if (hintEl) {
+            hintEl.textContent = defaultHintMessage;
         }
         
         // Obtener datos del producto actual
@@ -135,13 +211,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         }
         
-        // reset cantidad para siguiente selección
-        qtyInput.value = "1";
-        // Limpiar selecciones de color y talla
-        overlay.querySelectorAll(".option.selected").forEach(o => o.classList.remove("selected"));
-    });
-
-    doneBtn.addEventListener("click", () => {
+        showFeedback("Producto agregado exitosamente.");
         closeModal();
     });
 

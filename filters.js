@@ -1,4 +1,16 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const filtersCard = document.querySelector(".filters-card");
+    const filtersToggle = filtersCard ? filtersCard.querySelector(".filters-toggle") : null;
+
+    if (filtersCard && filtersToggle) {
+        filtersToggle.addEventListener("click", () => {
+            const isExpanded = filtersToggle.getAttribute("aria-expanded") === "true";
+            const nextState = !isExpanded;
+            filtersToggle.setAttribute("aria-expanded", String(nextState));
+            filtersCard.classList.toggle("popover-open", nextState);
+        });
+    }
+
     // Manejo de filtros de talla
     document.querySelectorAll(".filter-sizes .option").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -51,4 +63,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 });
+
+
 

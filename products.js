@@ -51,8 +51,9 @@ document.addEventListener("DOMContentLoaded", () => {
         return colors[normalized] || colors[colorHex?.toLowerCase().trim()] || colorHex || "N/A";
     }
 
+    const container = document.querySelector(".cart-items");
+
     function renderCart() {
-        const container = document.querySelector(".cart-items");
         if (!container) return;
         const items = getItems();
         container.innerHTML = "";
@@ -98,8 +99,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (summary.subtotalEl) summary.subtotalEl.textContent = formatCOP(subtotal);
         if (summary.totalEl) summary.totalEl.textContent = formatCOP(subtotal);
 
-        // Eventos de cantidad y eliminar
-        container.addEventListener("click", onControlsClick, { once: true, capture: false });
     }
 
     function onControlsClick(e) {
@@ -139,6 +138,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderCart();
     syncCount();
+
+    if (container) {
+        container.addEventListener("click", onControlsClick);
+    }
 });
 
 

@@ -19,14 +19,20 @@
                 </a>
             </div>
             <ul class="nav-menu">
+                <li><a href="index.html">INICIO</a></li>
                 <li><a href="sandalias.html">SANDALIAS</a></li>
                 <li><a href="tacones.html">TACONES</a></li>
                 <li><a href="plataformas.html">PLATAFORMAS</a></li>
             </ul>
-            <a href="cart.html" class="cart-icon" aria-label="Ver carrito">
-                <i class="fas fa-shopping-cart"></i>
-                <span class="cart-count">0</span>
-            </a>
+            <div class="nav-actions">
+                <a href="favoritos.html" class="favorites-icon" aria-label="Ver favoritos">
+                    <i class="fas fa-heart"></i>
+                </a>
+                <a href="cart.html" class="cart-icon" aria-label="Ver carrito">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count">0</span>
+                </a>
+            </div>
         </div>
     </nav>
 
@@ -56,14 +62,41 @@
                     <button class="checkout-btn" disabled>Continuar al pago</button>
                 </aside>
             </div>
+
+            <section class="about-section">
+                <h2>SOBRE NOSOTROS</h2>
+                <div class="about-content">
+                    <div class="about-text">
+                        <p>En Valeria Natural Shoes nos dedicamos a crear calzado elegante, cómodo y de la más alta calidad. Nuestra pasión por el diseño y la artesanía nos impulsa a ofrecer experiencias únicas que empoderan a las mujeres a través del calzado perfecto.</p>
+                    </div>
+                    <div class="about-links">
+                        <h3><i class="fas fa-list"></i> Información Importante</h3>
+                        
+                        <a href="#" class="about-link policy-trigger" data-policy="purchase">
+                            <i class="fas fa-file-contract"></i> Políticas de Compra
+                        </a>
+                        <a href="#" class="about-link policy-trigger" data-policy="shipping">
+                            <i class="fas fa-shipping-fast"></i> Políticas de Envío
+                        </a>
+                        <div class="social-media">
+                            <a href="https://www.facebook.com/valerianaturalSHOES" target="_blank" rel="noopener noreferrer" class="social-icon">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="https://www.instagram.com/valerianaturalshoes_?igsh=MWgxbHM2Njdnb2dqdQ==" target="_blank" rel="noopener noreferrer" class="social-icon">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </section>
     </main>
     <script src="banner.js" defer></script>
     <script src="addcart.js" defer></script>
     <script src="products.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
     <script src="mailer.js" defer></script>
     <script src="checkout.js" defer></script>
+    <script src="policies.js" defer></script>
 </body>
 </html>
 

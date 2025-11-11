@@ -1,65 +1,116 @@
-document.addEventListener("DOMContentLoaded", () => {
-    const section = document.querySelector(".products-section");
-    if (!section) return;
+function carrusel(trackSelector, {
+    cardWidth = 260,
+    gap = 30,
+    speed = 0.8
+} = {}) {
+    const track = document.querySelector(trackSelector);
+    if (!track) return;
 
-    const grid = section.querySelector(".product-grid");
-    const btnLeft = section.querySelector(".carousel-arrow.left");
-    const btnRight = section.querySelector(".carousel-arrow right") || section.querySelector(".carousel-arrow.right");
-    if (!grid || !btnLeft || !btnRight) return;
+    const container = track.parentElement;
+    if (container) {
+        container.style.overflow = "hidden";
+        container.style.boxSizing = "border-box";
+    }
 
-    // Convertir el grid en carrusel horizontal sin cambiar colores
-    grid.style.display = "flex";
-    grid.style.overflow = "hidden";
-    grid.style.scrollBehavior = "smooth";
-    grid.style.scrollSnapType = "x mandatory";
-    grid.style.justifyContent = "flex-start";
-    grid.style.flexWrap = "nowrap";
+    const originalTemplate = track.innerHTML;
+    let cycleWidth = 0;
+    let rafId = null;
 
-    const CARD_WIDTH = 240;
-    const GAP = 30; // coincide con styles.css
+    function styleTrack() {
+        Object.assign(track.style, {
+            display: "flex",
+            flexWrap: "nowrap",
+            alignItems: "stretch",
+            justifyContent: "flex-start",
+            gap: `${gap}px`,
+            overflow: "hidden",
+            scrollBehavior: "auto",
+            scrollSnapType: "none"
+        });
+    }
 
-    const cards = Array.from(grid.querySelectorAll(".product-card"));
-    cards.forEach((card) => {
-        card.style.flex = `0 0 ${CARD_WIDTH}px`;
-        card.style.scrollSnapAlign = "start";
-        card.style.boxSizing = "border-box"; // asegura que padding no rompa el ancho
-        card.style.marginRight = "0px";      // evitamos sumar al gap del contenedor
+    function styleCard(card) {
+        if (!card) return;
+        card.style.flex = `0 0 ${cardWidth}px`;
+        card.style.boxSizing = "border-box";
+    }
+
+    function buildTrack() {
+        track.innerHTML = originalTemplate;
+        const originalCards = Array.from(track.children);
+        if (!originalCards.length) {
+            cycleWidth = 0;
+            return;
+        }
+
+        originalCards.forEach(styleCard);
+
+        // Medir ancho original (1 ciclo)
+        track.scrollLeft = 0;
+        const originalWidth = track.scrollWidth;
+        if (!originalWidth) {
+            cycleWidth = 0;
+            return;
+        }
+
+        // Clonar hasta cubrir al menos 3 ciclos completos para suavizar
+        while (track.scrollWidth < originalWidth * 3) {
+            originalCards.forEach((card) => {
+                const clone = card.cloneNode(true);
+                styleCard(clone);
+                track.appendChild(clone);
+            });
+        }
+
+        cycleWidth = originalWidth;
+    }
+
+    function stop() {
+        if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+        }
+    }
+
+    function tick() {
+        if (!cycleWidth) {
+            rafId = null;
+            return;
+        }
+        track.scrollLeft += speed;
+        if (track.scrollLeft >= cycleWidth) {
+            track.scrollLeft -= cycleWidth;
+        }
+        rafId = requestAnimationFrame(tick);
+    }
+
+    function start() {
+        if (!rafId) {
+            rafId = requestAnimationFrame(tick);
+        }
+    }
+
+    function refresh() {
+        stop();
+        styleTrack();
+        buildTrack();
+        track.scrollLeft = 0;
+        start();
+    }
+
+    refresh();
+
+    track.addEventListener("mouseenter", stop);
+    track.addEventListener("mouseleave", start);
+
+    window.addEventListener("resize", () => {
+        refresh();
     });
-    grid.style.gap = `${GAP}px`;
+}
 
-    function layoutVisibleWidth() {
-        const visibleCount = 4; // forzar 4 productos visibles completos
-        const targetWidth = (visibleCount * CARD_WIDTH) + ((visibleCount - 1) * GAP);
-        grid.style.width = `${targetWidth}px`;
-        grid.style.margin = "0 auto";
-    }
-    layoutVisibleWidth();
-    window.addEventListener("resize", layoutVisibleWidth);
-
-    const getStep = () => CARD_WIDTH + GAP;
-
-    function scrollRight() {
-        const step = getStep();
-        const atEnd = grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 5;
-        if (atEnd) {
-            grid.scrollLeft = 0;
-        } else {
-            grid.scrollLeft += step;
-        }
-    }
-
-    function scrollLeft() {
-        const step = getStep();
-        const atStart = grid.scrollLeft <= 0;
-        if (atStart) {
-            grid.scrollLeft = grid.scrollWidth - grid.clientWidth;
-        } else {
-            grid.scrollLeft -= step;
-        }
-    }
-
-    btnRight.addEventListener("click", scrollRight);
-    btnLeft.addEventListener("click", scrollLeft);
+document.addEventListener("DOMContentLoaded", () => {
+    const sharedOptions = { cardWidth: 260, gap: 30, speed: 0.8 };
+    carrusel(".best-sellers-grid", sharedOptions);
+    carrusel(".reviews-grid", sharedOptions);
 });
-
 

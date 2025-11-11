@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Favoritos - Valeria</title>
+</head>
+<body class="page-favoritos">
+    <div class="top-banner">
+        <p><i class="fas fa-truck"></i> ENVIOS A TODA COLOMBIA</p>
+    </div>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="img/logo/LOGO.png" alt="Valeria Logo">
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">INICIO</a></li>
+                <li><a href="sandalias.html">SANDALIAS</a></li>
+                <li><a href="tacones.html">TACONES</a></li>
+                <li><a href="plataformas.html">PLATAFORMAS</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="favoritos.html" class="favorites-icon" aria-label="Ver favoritos">
+                    <i class="fas fa-heart"></i>
+                </a>
+                <a href="cart.html" class="cart-icon" aria-label="Ver carrito">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="favorites-section">
+            <h1>TUS FAVORITOS</h1>
+            <p class="section-subtitle">Guarda aquí los productos que quieres tener a la vista.</p>
+            <div class="favorites-grid"></div>
+            <div class="favorites-empty">
+                <i class="fas fa-heart-broken"></i>
+                <p>Aún no has agregado productos a favoritos.</p>
+                <a class="btn-primary favorites-back" href="index.html">
+                    Explorar productos
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <script src="banner.js" defer></script>
+    <script src="addcart.js" defer></script>
+    <script src="favorites.js" defer></script>
+</body>
+</html>
+
